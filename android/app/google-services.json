@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "475002014102",
+    "project_id": "final-project-8262c",
+    "storage_bucket": "final-project-8262c.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:475002014102:android:1f7ccfe4384e5c061bb5b7",
+        "android_client_info": {
+          "package_name": "com.example.fitbite"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyD5PQk6YAK7xeEZvJVIv9o0LVYthwaEsiE"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
