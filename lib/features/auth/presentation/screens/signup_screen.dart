@@ -1,4 +1,5 @@
-import 'package:fitbite/widgets/navigation.dart';
+import 'package:fitbite/features/auth/presentation/screens/login_screen.dart';
+import 'package:fitbite/core/widgets/navigation.dart';
 import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 
@@ -41,98 +42,87 @@ class _InputField extends StatelessWidget {
   }
 }
 
-class _SocialButton extends StatelessWidget {
-  final Widget child;
-  final VoidCallback? onTap;
-
-  const _SocialButton({required this.child, this.onTap});
+class FitBiteSignUpScreen extends StatefulWidget {
+  const FitBiteSignUpScreen({super.key});
 
   @override
-  Widget build(BuildContext context) {
-    return Expanded(
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(14),
-        child: Container(
-          height: 54,
-          decoration: BoxDecoration(
-            color: const Color(0xFFEAF2E8),
-            borderRadius: BorderRadius.circular(14),
-          ),
-          child: Center(child: child),
-        ),
-      ),
-    );
-  }
+  State<FitBiteSignUpScreen> createState() => _FitBiteSignUpScreenState();
 }
 
-class FitBiteLoginScreen extends StatefulWidget {
-  const FitBiteLoginScreen({super.key});
-
-  @override
-  State<FitBiteLoginScreen> createState() => _FitBiteLoginScreenState();
-}
-
-class _FitBiteLoginScreenState extends State<FitBiteLoginScreen> {
+class _FitBiteSignUpScreenState extends State<FitBiteSignUpScreen> {
   static const _green = Color(0xFF2A6D2A);
-  static const _lightGreen = Color(0xFFEAF2E8);
 
+  final TextEditingController _nameController = TextEditingController();
   final TextEditingController _emailController = TextEditingController();
   final TextEditingController _passwordController = TextEditingController();
+  final TextEditingController _confirmPasswordController = TextEditingController();
 
   bool _isLoading = false;
 
   @override
   void dispose() {
+    _nameController.dispose();
     _emailController.dispose();
     _passwordController.dispose();
+    _confirmPasswordController.dispose();
     super.dispose();
   }
 
-  // -------------------- Firebase Login --------------------
-  Future<void> _login() async {
+  // -------------------- Firebase Sign Up --------------------
+  Future<void> _signUp() async {
+    final name = _nameController.text.trim();
     final email = _emailController.text.trim();
     final password = _passwordController.text.trim();
+    final confirmPassword = _confirmPasswordController.text.trim();
 
-    if (email.isEmpty || password.isEmpty) {
-      _showMessage('من فضلك ادخل الإيميل والباسورد');
+    if (name.isEmpty || email.isEmpty || password.isEmpty || confirmPassword.isEmpty) {
+      _showMessage('من فضلك املأ كل الحقول');
+      return;
+    }
+
+    if (password != confirmPassword) {
+      _showMessage('الباسورد غير متطابق');
+      return;
+    }
+
+    if (password.length < 6) {
+      _showMessage('الباسورد لازم يكون 6 حروف أو أكتر');
       return;
     }
 
     setState(() => _isLoading = true);
 
     try {
-      await FirebaseAuth.instance.signInWithEmailAndPassword(
+      final UserCredential userCredential = await FirebaseAuth.instance.createUserWithEmailAndPassword(
         email: email,
         password: password,
       );
 
+      // Update Firebase user profile with the display name
+      await userCredential.user?.updateDisplayName(name);
+
       if (!mounted) return;
 
-      Navigator.pushReplacement(
+      // Navigate to Home screen and clear the navigation stack
+      Navigator.pushAndRemoveUntil(
         context,
         MaterialPageRoute(builder: (context) => const NavigationScreen()),
+        (route) => false,
       );
     } on FirebaseAuthException catch (e) {
       String message = 'حصل خطأ، حاول تاني';
       switch (e.code) {
-        case 'user-not-found':
-          message = 'مفيش حساب بالإيميل ده';
-          break;
-        case 'wrong-password':
-          message = 'الباسورد غلط';
+        case 'email-already-in-use':
+          message = 'الإيميل ده متسجل بيه حساب قبل كده';
           break;
         case 'invalid-email':
           message = 'صيغة الإيميل غلط';
           break;
-        case 'invalid-credential':
-          message = 'بيانات الدخول غلط';
+        case 'weak-password':
+          message = 'الباسورد ضعيف جداً';
           break;
-        case 'user-disabled':
-          message = 'الحساب ده متعطل';
-          break;
-        case 'too-many-requests':
-          message = 'محاولات كتير غلط، حاول تاني بعد شوية';
+        case 'operation-not-allowed':
+          message = 'التسجيل غير متاح حالياً';
           break;
       }
       _showMessage(message);
@@ -143,26 +133,11 @@ class _FitBiteLoginScreenState extends State<FitBiteLoginScreen> {
     }
   }
 
-  // -------------------- Forgot Password --------------------
-  Future<void> _resetPassword() async {
-    final email = _emailController.text.trim();
-    if (email.isEmpty) {
-      _showMessage('اكتب إيميلك الأول عشان نبعتلك رابط استرجاع الباسورد');
-      return;
-    }
-    try {
-      await FirebaseAuth.instance.sendPasswordResetEmail(email: email);
-      _showMessage('اتبعت رابط استرجاع الباسورد على إيميلك');
-    } on FirebaseAuthException catch (e) {
-      _showMessage(e.message ?? 'حصل خطأ أثناء إرسال رابط الاسترجاع');
-    }
-  }
-
   void _showMessage(String message) {
     if (!mounted) return;
-    ScaffoldMessenger.of(
-      context,
-    ).showSnackBar(SnackBar(content: Text(message)));
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text(message)),
+    );
   }
 
   @override
@@ -178,7 +153,7 @@ class _FitBiteLoginScreenState extends State<FitBiteLoginScreen> {
                   height: 220,
                   width: double.infinity,
                   child: Image.network(
-                    'https://images.unsplash.com/photo-1512621776951-a57141f2eefd?w=800',
+                    'https://images.unsplash.com/photo-1490645935967-10de6ba17061?w=800',
                     fit: BoxFit.cover,
                   ),
                 ),
@@ -190,7 +165,7 @@ class _FitBiteLoginScreenState extends State<FitBiteLoginScreen> {
                       end: Alignment.bottomCenter,
                       colors: [
                         Colors.transparent,
-                        const Color(0xFFF5F5F5).withOpacity(0.9),
+                        const Color(0xFFF5F5F5).withValues(alpha: 0.9),
                       ],
                     ),
                   ),
@@ -204,11 +179,11 @@ class _FitBiteLoginScreenState extends State<FitBiteLoginScreen> {
               decoration: BoxDecoration(
                 color: Colors.white,
                 shape: BoxShape.circle,
-                boxShadow: [
+                boxShadow: const [
                   BoxShadow(
                     color: Colors.black12,
                     blurRadius: 8,
-                    offset: const Offset(0, 2),
+                    offset: Offset(0, 2),
                   ),
                 ],
               ),
@@ -219,9 +194,9 @@ class _FitBiteLoginScreenState extends State<FitBiteLoginScreen> {
             const SizedBox(height: 12),
 
             const Text(
-              'FitBite',
+              'Create Account',
               style: TextStyle(
-                fontSize: 30,
+                fontSize: 28,
                 fontWeight: FontWeight.bold,
                 color: _green,
               ),
@@ -230,7 +205,7 @@ class _FitBiteLoginScreenState extends State<FitBiteLoginScreen> {
             const Padding(
               padding: EdgeInsets.symmetric(horizontal: 40),
               child: Text(
-                'Your journey to effortless health starts with a single bite.',
+                'Join FitBite and start your journey to effortless health.',
                 textAlign: TextAlign.center,
                 style: TextStyle(color: Colors.grey, fontSize: 14),
               ),
@@ -242,6 +217,18 @@ class _FitBiteLoginScreenState extends State<FitBiteLoginScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
+                  const Text(
+                    'Full Name',
+                    style: TextStyle(fontWeight: FontWeight.bold),
+                  ),
+                  const SizedBox(height: 8),
+                  _InputField(
+                    icon: Icons.person_outline,
+                    hint: 'John Doe',
+                    controller: _nameController,
+                  ),
+                  const SizedBox(height: 16),
+
                   const Text(
                     'Email',
                     style: TextStyle(fontWeight: FontWeight.bold),
@@ -255,24 +242,9 @@ class _FitBiteLoginScreenState extends State<FitBiteLoginScreen> {
                   ),
                   const SizedBox(height: 16),
 
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      const Text(
-                        'Password',
-                        style: TextStyle(fontWeight: FontWeight.bold),
-                      ),
-                      GestureDetector(
-                        onTap: _resetPassword,
-                        child: const Text(
-                          'Forgot your password?',
-                          style: TextStyle(
-                            color: _green,
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ),
-                      ),
-                    ],
+                  const Text(
+                    'Password',
+                    style: TextStyle(fontWeight: FontWeight.bold),
                   ),
                   const SizedBox(height: 8),
                   _InputField(
@@ -281,13 +253,26 @@ class _FitBiteLoginScreenState extends State<FitBiteLoginScreen> {
                     controller: _passwordController,
                     obscure: true,
                   ),
+                  const SizedBox(height: 16),
+
+                  const Text(
+                    'Confirm Password',
+                    style: TextStyle(fontWeight: FontWeight.bold),
+                  ),
+                  const SizedBox(height: 8),
+                  _InputField(
+                    icon: Icons.lock_outline,
+                    hint: '••••••••',
+                    controller: _confirmPasswordController,
+                    obscure: true,
+                  ),
                   const SizedBox(height: 22),
 
                   SizedBox(
                     width: double.infinity,
                     height: 54,
                     child: ElevatedButton(
-                      onPressed: _isLoading ? null : _login,
+                      onPressed: _isLoading ? null : _signUp,
                       style: ElevatedButton.styleFrom(
                         backgroundColor: _green,
                         shape: RoundedRectangleBorder(
@@ -307,7 +292,7 @@ class _FitBiteLoginScreenState extends State<FitBiteLoginScreen> {
                               mainAxisAlignment: MainAxisAlignment.center,
                               children: const [
                                 Text(
-                                  'Login',
+                                  'Sign Up',
                                   style: TextStyle(
                                     fontSize: 16,
                                     fontWeight: FontWeight.bold,
@@ -326,88 +311,38 @@ class _FitBiteLoginScreenState extends State<FitBiteLoginScreen> {
                   ),
                   const SizedBox(height: 22),
 
-                  Row(
-                    children: [
-                      Expanded(child: Divider(color: Colors.grey.shade300)),
-                      const Padding(
-                        padding: EdgeInsets.symmetric(horizontal: 10),
-                        child: Text(
-                          'OR CONTINUE WITH',
-                          style: TextStyle(fontSize: 11, color: Colors.grey),
-                        ),
-                      ),
-                      Expanded(child: Divider(color: Colors.grey.shade300)),
-                    ],
-                  ),
-                  const SizedBox(height: 16),
-
-                  Row(
-                    children: [
-                      _SocialButton(
-                        onTap: () {
-                          _showMessage(
-                            'تسجيل الدخول بجوجل محتاج إعداد google_sign_in',
-                          );
-                        },
-                        child: const Text(
-                          'GOOGLE',
-                          style: TextStyle(
-                            fontWeight: FontWeight.bold,
-                            letterSpacing: 1.5,
-                            color: Colors.black87,
-                          ),
-                        ),
-                      ),
-                      const SizedBox(width: 12),
-                      _SocialButton(
-                        onTap: () {
-                          _showMessage('تسجيل الدخول ده لسه مش متفعل');
-                        },
-                        child: Icon(Icons.apps, color: Colors.grey.shade700),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 22),
-
-                  // Sign Up
+                  // Already have an account? Login
                   Center(
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         const Text(
-                          "Don't have an account? ",
+                          "Already have an account? ",
                           style: TextStyle(color: Colors.grey),
                         ),
-                        const Text(
-                          'Sign Up',
-                          style: TextStyle(
-                            color: _green,
-                            fontWeight: FontWeight.bold,
+                        GestureDetector(
+                          onTap: () {
+                            if (Navigator.canPop(context)) {
+                              Navigator.pop(context);
+                            } else {
+                              Navigator.pushReplacement(
+                                context,
+                                MaterialPageRoute(builder: (context) => const FitBiteLoginScreen()),
+                              );
+                            }
+                          },
+                          child: const Text(
+                            'Login',
+                            style: TextStyle(
+                              color: _green,
+                              fontWeight: FontWeight.bold,
+                            ),
                           ),
                         ),
                       ],
                     ),
                   ),
                   const SizedBox(height: 28),
-
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: const [
-                      Icon(Icons.eco_outlined, color: Colors.grey, size: 18),
-                      SizedBox(width: 16),
-                      Icon(Icons.restaurant, color: Colors.grey, size: 18),
-                      SizedBox(width: 16),
-                      Icon(Icons.trending_up, color: Colors.grey, size: 18),
-                    ],
-                  ),
-                  const SizedBox(height: 6),
-                  const Center(
-                    child: Text(
-                      'Built for health-conscious professionals',
-                      style: TextStyle(color: Colors.grey, fontSize: 12),
-                    ),
-                  ),
-                  const SizedBox(height: 24),
                 ],
               ),
             ),

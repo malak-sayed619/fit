@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:fitbite/widgets/bottombar.dart';
-import 'package:fitbite/widgets/appbar.dart';
+import 'package:fitbite/core/widgets/bottombar.dart';
+import 'package:fitbite/core/widgets/appbar.dart';
 
 const _green = Color(0xFF2A6D2A);
 const _lightGreen = Color(0xFFEAF2E8);
@@ -67,8 +67,6 @@ class CategoriesScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    Padding:
-    FitBiteAppBar();
     return Scaffold(
       body: Column(
         children: [
@@ -175,7 +173,7 @@ class _CategoryCard extends StatelessWidget {
                         end: Alignment.bottomCenter,
                         colors: [
                           Colors.transparent,
-                          Colors.black.withOpacity(0.55),
+                          Colors.black.withValues(alpha: 0.55),
                         ],
                       ),
                     ),

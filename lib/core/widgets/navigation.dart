@@ -1,10 +1,9 @@
-import 'package:fitbite/features/home/ui/homescreen.dart';
-import 'package:fitbite/features/profile/profilescreen.dart';
+import 'package:fitbite/features/home/presentation/screens/home_screen.dart';
+import 'package:fitbite/features/profile/presentation/screens/profile_screen.dart';
 import 'package:flutter/material.dart';
-import 'package:fitbite/widgets/bottombar.dart';
-
-import 'package:fitbite/features/categories.dart';
-import 'package:fitbite/features/fav.dart';
+import 'package:fitbite/core/widgets/bottombar.dart';
+import 'package:fitbite/features/categories/presentation/screens/categories_screen.dart';
+import 'package:fitbite/features/favorites/presentation/screens/favorites_screen.dart';
 
 class NavigationScreen extends StatefulWidget {
   const NavigationScreen({super.key});

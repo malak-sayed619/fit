@@ -1,9 +1,8 @@
-import 'package:fitbite/features/home/data/meal_data_class.dart';
+import 'package:fitbite/features/home/data/featured_meal.dart';
 import 'package:flutter/material.dart';
 
 const _green = Color(0xFF2A6D2A);
 const _lightGreen = Color(0xFFEAF2E8);
-const _bgColor = Color(0xFFF0F5EF);
 
 class FeaturedMealCardWidget extends StatelessWidget {
   final FeaturedMeal meal;
@@ -17,11 +16,11 @@ class FeaturedMealCardWidget extends StatelessWidget {
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(18),
-        boxShadow: [
+        boxShadow: const [
           BoxShadow(
             color: Colors.black12,
             blurRadius: 6,
-            offset: const Offset(0, 3),
+            offset: Offset(0, 3),
           ),
         ],
       ),

@@ -1,11 +1,11 @@
-import 'package:fitbite/features/home/data/home_datat.dart';
-import 'package:fitbite/features/home/data/meal_data_class.dart';
-import 'package:fitbite/features/home/data/menau_data_class.dart';
-import 'package:fitbite/features/home/ui/featured_meal_card_widget.dart';
-import 'package:fitbite/widgets/bottombar.dart';
-import 'package:fitbite/features/meal_details.dart';
+import 'package:fitbite/features/home/data/home_data.dart';
+import 'package:fitbite/features/home/data/featured_meal.dart';
+import 'package:fitbite/features/home/data/meal_item.dart';
+import 'package:fitbite/features/home/presentation/widgets/featured_meal_card_widget.dart';
+import 'package:fitbite/core/widgets/bottombar.dart';
+import 'package:fitbite/features/meal_details/presentation/screens/meal_details_screen.dart';
 import 'package:flutter/material.dart';
-import 'package:fitbite/widgets/appbar.dart';
+import 'package:fitbite/core/widgets/appbar.dart';
 
 const _green = Color(0xFF2A6D2A);
 const _lightGreen = Color(0xFFEAF2E8);
@@ -42,7 +42,7 @@ class CategoryChip extends StatelessWidget {
               boxShadow: isSelected
                   ? [
                       BoxShadow(
-                        color: _green.withOpacity(0.35),
+                        color: _green.withValues(alpha: 0.35),
                         blurRadius: 8,
                         offset: const Offset(0, 3),
                       ),
@@ -105,11 +105,11 @@ class PopularMealCard extends StatelessWidget {
         decoration: BoxDecoration(
           color: Colors.white,
           borderRadius: BorderRadius.circular(16),
-          boxShadow: [
+          boxShadow: const [
             BoxShadow(
               color: Colors.black12,
               blurRadius: 5,
-              offset: const Offset(0, 2),
+              offset: Offset(0, 2),
             ),
           ],
         ),
@@ -206,7 +206,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   decoration: BoxDecoration(
                     color: Colors.white,
                     borderRadius: BorderRadius.circular(30),
-                    boxShadow: [
+                    boxShadow: const [
                       BoxShadow(color: Colors.black12, blurRadius: 4),
                     ],
                   ),
@@ -240,7 +240,7 @@ class _HomeScreenState extends State<HomeScreen> {
                     ),
                     Text(
                       'View all',
-                      style: TextStyle(
+                      style: const TextStyle(
                         color: _green,
                         fontWeight: FontWeight.w600,
                       ),
@@ -315,7 +315,7 @@ class _HomeScreenState extends State<HomeScreen> {
                     ),
                     Text(
                       'View all',
-                      style: TextStyle(
+                      style: const TextStyle(
                         color: _green,
                         fontWeight: FontWeight.w600,
                       ),

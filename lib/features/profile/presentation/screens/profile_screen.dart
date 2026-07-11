@@ -1,3 +1,5 @@
+import 'package:firebase_auth/firebase_auth.dart';
+import 'package:fitbite/features/auth/presentation/screens/login_screen.dart';
 import 'package:flutter/material.dart';
 
 class ProfileScreen extends StatelessWidget {
@@ -43,10 +45,22 @@ class ProfileScreen extends StatelessWidget {
 
             const SizedBox(height: 16),
 
-            const Center(
+            Center(
               child: Text(
-                'Elena Rodriguez',
-                style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold),
+                FirebaseAuth.instance.currentUser?.displayName ??
+                    'Elena Rodriguez',
+                style: const TextStyle(
+                  fontSize: 22,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+            ),
+            const SizedBox(height: 4),
+            Center(
+              child: Text(
+                FirebaseAuth.instance.currentUser?.email ??
+                    'elena.rodriguez@example.com',
+                style: const TextStyle(fontSize: 14, color: Colors.grey),
               ),
             ),
 
@@ -215,7 +229,17 @@ class ProfileScreen extends StatelessWidget {
                   'Logout',
                   style: TextStyle(color: Colors.red),
                 ),
-                onTap: () {},
+                onTap: () async {
+                  await FirebaseAuth.instance.signOut();
+                  if (context.mounted) {
+                    Navigator.of(context).pushAndRemoveUntil(
+                      MaterialPageRoute(
+                        builder: (context) => const FitBiteLoginScreen(),
+                      ),
+                      (route) => false,
+                    );
+                  }
+                },
               ),
             ),
           ],

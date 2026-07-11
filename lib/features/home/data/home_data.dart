@@ -1,5 +1,5 @@
-import 'package:fitbite/features/home/data/meal_data_class.dart';
-import 'package:fitbite/features/home/data/menau_data_class.dart';
+import 'package:fitbite/features/home/data/featured_meal.dart';
+import 'package:fitbite/features/home/data/meal_item.dart';
 import 'package:flutter/material.dart';
 
 final featuredMeals = [
