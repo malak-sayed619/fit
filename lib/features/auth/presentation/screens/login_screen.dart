@@ -385,12 +385,16 @@ class _FitBiteLoginScreenState extends State<FitBiteLoginScreen> {
                             Navigator.push(
                               context,
                               MaterialPageRoute(
-                                builder: (context) => const FitBiteSignUpScreen(),
+                                builder: (context) =>
+                                    const FitBiteSignUpScreen(),
                               ),
                             );
                           },
                           child: const Padding(
-                            padding: EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                            padding: EdgeInsets.symmetric(
+                              horizontal: 8,
+                              vertical: 4,
+                            ),
                             child: Text(
                               'Sign Up',
                               style: TextStyle(

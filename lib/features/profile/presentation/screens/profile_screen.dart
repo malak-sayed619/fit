@@ -1,15 +1,97 @@
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:fitbite/features/auth/presentation/screens/login_screen.dart';
 import 'package:flutter/material.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:fitbite/features/profile/presentation/screens/order_history_screen.dart';
+import 'package:fitbite/features/profile/presentation/screens/payment_methods_screen.dart';
+import 'package:fitbite/features/profile/presentation/screens/health_goals_screen.dart';
+import 'package:fitbite/features/profile/presentation/screens/settings_screen.dart';
 
-class ProfileScreen extends StatelessWidget {
+class ProfileScreen extends StatefulWidget {
   const ProfileScreen({super.key});
+
+  @override
+  State<ProfileScreen> createState() => _ProfileScreenState();
+}
+
+class _ProfileScreenState extends State<ProfileScreen> {
+  int _calorieGoal = 1850;
+  String _dietType = 'Keto Diet';
+  bool _isPremium = true;
+  String _displayName = 'Elena Rodriguez';
+  String _email = 'elena.rodriguez@example.com';
+  int _mealsTracked = 42;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadPreferences();
+  }
+
+  Future<void> _loadPreferences() async {
+    final prefs = await SharedPreferences.getInstance();
+    final user = FirebaseAuth.instance.currentUser;
+    setState(() {
+      _calorieGoal = prefs.getInt('health_calorie_goal') ?? 1850;
+      _dietType = prefs.getString('health_diet_type') ?? 'Keto Diet';
+      _isPremium = prefs.getBool('settings_premium_member') ?? true;
+      _displayName = user?.displayName ?? prefs.getString('profile_display_name') ?? 'Elena Rodriguez';
+      _email = user?.email ?? prefs.getString('profile_email') ?? 'elena.rodriguez@example.com';
+      _mealsTracked = prefs.getInt('profile_meals_tracked') ?? 42;
+    });
+  }
+
+  Future<void> _editProfileName() async {
+    final controller = TextEditingController(text: _displayName);
+    final result = await showDialog<String>(
+      context: context,
+      builder: (context) => AlertDialog(
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+        title: const Text('تعديل الاسم', textAlign: TextAlign.right),
+        content: TextField(
+          controller: controller,
+          textAlign: TextAlign.right,
+          decoration: const InputDecoration(
+            hintText: 'ادخل الاسم الجديد',
+            border: OutlineInputBorder(
+              borderRadius: BorderRadius.all(Radius.circular(12)),
+            ),
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: const Text('إلغاء'),
+          ),
+          ElevatedButton(
+            style: ElevatedButton.styleFrom(
+              backgroundColor: const Color(0xFF2E7D32),
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+            ),
+            onPressed: () => Navigator.pop(context, controller.text.trim()),
+            child: const Text('حفظ', style: TextStyle(color: Colors.white)),
+          ),
+        ],
+      ),
+    );
+
+    if (result != null && result.isNotEmpty) {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setString('profile_display_name', result);
+      final user = FirebaseAuth.instance.currentUser;
+      if (user != null) {
+        try {
+          await user.updateDisplayName(result);
+        } catch (_) {}
+      }
+      _loadPreferences();
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: const Color(0xFFF3F7F1),
-
       body: SafeArea(
         child: ListView(
           padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
@@ -26,16 +108,20 @@ class ProfileScreen extends StatelessWidget {
                   Positioned(
                     bottom: 0,
                     right: 0,
-                    child: Container(
-                      padding: const EdgeInsets.all(8),
-                      decoration: const BoxDecoration(
-                        color: Color(0xFF2E7D32),
-                        shape: BoxShape.circle,
-                      ),
-                      child: const Icon(
-                        Icons.edit,
-                        color: Colors.white,
-                        size: 18,
+                    child: InkWell(
+                      onTap: _editProfileName,
+                      borderRadius: BorderRadius.circular(20),
+                      child: Container(
+                        padding: const EdgeInsets.all(8),
+                        decoration: const BoxDecoration(
+                          color: Color(0xFF2E7D32),
+                          shape: BoxShape.circle,
+                        ),
+                        child: const Icon(
+                          Icons.edit,
+                          color: Colors.white,
+                          size: 18,
+                        ),
                       ),
                     ),
                   ),
@@ -47,8 +133,7 @@ class ProfileScreen extends StatelessWidget {
 
             Center(
               child: Text(
-                FirebaseAuth.instance.currentUser?.displayName ??
-                    'Elena Rodriguez',
+                _displayName,
                 style: const TextStyle(
                   fontSize: 22,
                   fontWeight: FontWeight.bold,
@@ -58,8 +143,7 @@ class ProfileScreen extends StatelessWidget {
             const SizedBox(height: 4),
             Center(
               child: Text(
-                FirebaseAuth.instance.currentUser?.email ??
-                    'elena.rodriguez@example.com',
+                _email,
                 style: const TextStyle(fontSize: 14, color: Colors.grey),
               ),
             ),
@@ -71,13 +155,15 @@ class ProfileScreen extends StatelessWidget {
                 spacing: 8,
                 children: [
                   Chip(
-                    label: const Text('Keto Diet'),
+                    label: Text(_dietType),
                     backgroundColor: Colors.grey.shade200,
                   ),
-                  Chip(
-                    label: const Text('Premium Member'),
-                    backgroundColor: Colors.grey.shade200,
-                  ),
+                  if (_isPremium)
+                    Chip(
+                      label: const Text('Premium Member'),
+                      backgroundColor: const Color(0xFFEAF2E8),
+                      side: const BorderSide(color: Color(0xFF2E7D32)),
+                    ),
                 ],
               ),
             ),
@@ -93,22 +179,22 @@ class ProfileScreen extends StatelessWidget {
                       color: Colors.white,
                       borderRadius: BorderRadius.circular(16),
                     ),
-                    child: const Column(
+                    child: Column(
                       children: [
-                        Icon(
+                        const Icon(
                           Icons.local_fire_department,
                           color: Color(0xFF2E7D32),
                         ),
-                        SizedBox(height: 8),
+                        const SizedBox(height: 8),
                         Text(
-                          '1,850',
-                          style: TextStyle(
+                          _calorieGoal.toString(),
+                          style: const TextStyle(
                             fontSize: 20,
                             fontWeight: FontWeight.bold,
                           ),
                         ),
-                        SizedBox(height: 4),
-                        Text(
+                        const SizedBox(height: 4),
+                        const Text(
                           'Daily Calorie Goal',
                           style: TextStyle(color: Colors.grey, fontSize: 12),
                         ),
@@ -124,19 +210,19 @@ class ProfileScreen extends StatelessWidget {
                       color: Colors.white,
                       borderRadius: BorderRadius.circular(16),
                     ),
-                    child: const Column(
+                    child: Column(
                       children: [
-                        Icon(Icons.restaurant, color: Color(0xFF2E7D32)),
-                        SizedBox(height: 8),
+                        const Icon(Icons.restaurant, color: Color(0xFF2E7D32)),
+                        const SizedBox(height: 8),
                         Text(
-                          '42',
-                          style: TextStyle(
+                          _mealsTracked.toString(),
+                          style: const TextStyle(
                             fontSize: 20,
                             fontWeight: FontWeight.bold,
                           ),
                         ),
-                        SizedBox(height: 4),
-                        Text(
+                        const SizedBox(height: 4),
+                        const Text(
                           'Meals Tracked',
                           style: TextStyle(color: Colors.grey, fontSize: 12),
                         ),
@@ -171,7 +257,12 @@ class ProfileScreen extends StatelessWidget {
                 leading: const Icon(Icons.history, color: Color(0xFF2E7D32)),
                 title: const Text('Order History'),
                 trailing: const Icon(Icons.chevron_right),
-                onTap: () {},
+                onTap: () {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(builder: (context) => const OrderHistoryScreen()),
+                  ).then((_) => _loadPreferences());
+                },
               ),
             ),
 
@@ -185,7 +276,12 @@ class ProfileScreen extends StatelessWidget {
                 leading: const Icon(Icons.payment, color: Color(0xFF2E7D32)),
                 title: const Text('Payment Methods'),
                 trailing: const Icon(Icons.chevron_right),
-                onTap: () {},
+                onTap: () {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(builder: (context) => const PaymentMethodsScreen()),
+                  ).then((_) => _loadPreferences());
+                },
               ),
             ),
 
@@ -199,7 +295,12 @@ class ProfileScreen extends StatelessWidget {
                 leading: const Icon(Icons.show_chart, color: Color(0xFF2E7D32)),
                 title: const Text('Health Goals'),
                 trailing: const Icon(Icons.chevron_right),
-                onTap: () {},
+                onTap: () {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(builder: (context) => const HealthGoalsScreen()),
+                  ).then((_) => _loadPreferences());
+                },
               ),
             ),
 
@@ -213,7 +314,12 @@ class ProfileScreen extends StatelessWidget {
                 leading: const Icon(Icons.settings, color: Color(0xFF2E7D32)),
                 title: const Text('Settings'),
                 trailing: const Icon(Icons.chevron_right),
-                onTap: () {},
+                onTap: () {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(builder: (context) => const SettingsScreen()),
+                  ).then((_) => _loadPreferences());
+                },
               ),
             ),
 
